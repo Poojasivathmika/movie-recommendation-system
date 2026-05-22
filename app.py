@@ -1,13 +1,29 @@
 import streamlit as st
-import pickle
 import pandas as pd
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
 
-# Load saved files
-movies = pickle.load(open('movies.pkl', 'rb'))
+# Load dataset
+movies = pd.read_csv("movies.csv")
 
-similarity = pickle.load(
-    open('similarity.pkl', 'rb')
+# Keep required columns
+movies = movies[['title', 'overview']]
+
+# Remove missing values
+movies.dropna(inplace=True)
+
+# Convert text into vectors
+cv = CountVectorizer(
+    max_features=2000,
+    stop_words='english'
 )
+
+vectors = cv.fit_transform(
+    movies['overview']
+).toarray()
+
+# Calculate similarity
+similarity = cosine_similarity(vectors)
 
 # Recommendation function
 def recommend(movie):
@@ -33,11 +49,11 @@ def recommend(movie):
 
     return recommended_movies
 
-# UI
+# Streamlit UI
 st.title("Movie Recommendation System")
 
 selected_movie = st.selectbox(
-    "Select Movie",
+    "Select a movie",
     movies['title'].values
 )
 
